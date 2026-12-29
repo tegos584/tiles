@@ -2,31 +2,33 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Σχεδιαστής Πλακιδίων</title>
 <style>
   :root {
     --side-bg: #0f172a;
     --side-card: #1e293b;
     --side-border: #334155;
-    --side-text: #f1f5f9;
+    --side-text: #f8fafc;
     --side-muted: #94a3b8;
     --accent: #3b82f6;
     --accent-hover: #2563eb;
     --danger: #ef4444;
     --ok: #22c55e;
-    --paper: #f8fafc;
+    --paper: #f1f5f9;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--paper);
     color: #0f172a;
-    height: 100vh;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
   }
+  /* Header / Toolbar */
   header {
     background: #0b1120;
     color: var(--side-text);
@@ -35,154 +37,343 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
-    z-index: 10;
+    flex-shrink: 0;
+    z-index: 20;
   }
-  .top-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .brand { font-size: 0.96rem; font-weight: 800; color: #60a5fa; white-space: nowrap; }
   .save-badge {
-    font-size: 0.68rem; font-weight: 700; color: #86efac;
-    background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.35);
-    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    font-size: 0.7rem; font-weight: 700; color: #86efac;
+    background: rgba(34,197,94,0.16); border: 1px solid rgba(34,197,94,0.4);
+    padding: 4px 8px; border-radius: 999px; white-space: nowrap;
   }
-  .toolbar-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .stats-wrap { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .toolbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .stats-wrap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .stat-group {
     display: flex; gap: 10px; align-items: center;
-    background: rgba(30,41,59,0.75); border: 1px solid var(--side-border);
-    padding: 4px 9px; border-radius: 8px;
+    background: rgba(30,41,59,0.9); border: 1px solid var(--side-border);
+    padding: 4px 10px; border-radius: 8px;
   }
-  .stat-group-title { font-size: 0.62rem; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-group-title { font-size: 0.65rem; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.04em; }
   .stat { display: flex; flex-direction: column; line-height: 1.15; }
   .stat span { font-size: 0.6rem; color: var(--side-muted); text-transform: uppercase; }
-  .stat strong { font-size: 0.82rem; color: #fff; }
-  .main { display: flex; flex: 1; min-height: 0; }
+  .stat strong { font-size: 0.84rem; color: #fff; }
+
+  /* Main Layout: Desktop = Row (Sidebar Left, Canvas Right) */
+  .main {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
   aside {
-    width: 315px;
+    width: 340px;
     max-width: 100%;
+    height: 100%;
     background: var(--side-bg);
     color: var(--side-text);
     border-right: 1px solid var(--side-border);
     overflow-y: auto;
-    padding: 10px;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px;
+    padding-bottom: 40px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
+    flex-shrink: 0;
+    z-index: 10;
   }
   .card {
     background: var(--side-card);
     border: 1px solid var(--side-border);
-    border-radius: 10px;
-    padding: 10px;
+    border-radius: 12px;
+    padding: 12px;
+    width: 100%;
   }
-  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  .card-title { font-size: 0.73rem; font-weight: 800; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.03em; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  label { display: flex; flex-direction: column; gap: 2px; font-size: 0.69rem; color: var(--side-muted); font-weight: 600; }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .card-title { font-size: 0.78rem; font-weight: 800; color: #f1f5f9; text-transform: uppercase; letter-spacing: 0.04em; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.72rem;
+    color: var(--side-muted);
+    font-weight: 600;
+  }
   input[type="number"], input[type="text"], select {
     width: 100%;
-    padding: 5px 6px;
+    min-height: 38px;
+    padding: 6px 8px;
     border: 1px solid #475569;
-    border-radius: 6px;
-    font-size: 0.77rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
     background: #0f172a;
     color: #f8fafc;
+    touch-action: manipulation;
+  }
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
   }
   input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+  /* Buttons: Touch-friendly & Guaranteed clickable */
   button {
     cursor: pointer;
     border: 1px solid #475569;
     background: #0f172a;
-    color: #e2e8f0;
-    border-radius: 6px;
-    padding: 5px 8px;
-    font-size: 0.72rem;
-    font-weight: 600;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-height: 40px;
+    font-size: 0.78rem;
+    font-weight: 700;
     transition: background 0.15s, border-color 0.15s;
-    white-space: nowrap;
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
   }
   button:hover { background: #334155; }
+  button:active { transform: scale(0.98); }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   button.primary:hover { background: var(--accent-hover); }
-  button.active { background: rgba(59,130,246,0.22); border-color: #60a5fa; color: #93c5fd; }
-  button.danger { color: #fca5a5; border-color: rgba(239,68,68,0.4); padding: 2px 6px; font-size: 0.72rem; }
-  button.danger:hover { background: rgba(239,68,68,0.2); }
-  button.danger-btn { color: #fecaca; border-color: rgba(239,68,68,0.5); background: rgba(127,29,29,0.35); }
-  button.danger-btn:hover { background: rgba(185,28,28,0.55); }
-  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; }
-  .check-row { flex-direction: row; align-items: center; gap: 5px; font-size: 0.72rem; color: #e2e8f0; cursor: pointer; }
-  .list { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto; margin-top: 6px; }
-  .row-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 5px 6px; border: 1px solid #334155; border-radius: 6px;
-    background: #0f172a; font-size: 0.73rem; cursor: pointer;
+  button.active { background: rgba(59,130,246,0.28); border-color: #60a5fa; color: #dbeafe; }
+  button.danger {
+    color: #fca5a5;
+    border-color: rgba(239,68,68,0.5);
+    min-width: 40px;
+    min-height: 36px;
+    padding: 4px 8px;
+    font-size: 0.9rem;
   }
-  .row-item.selected { border-color: #60a5fa; background: rgba(59,130,246,0.16); }
+  button.danger:hover { background: rgba(239,68,68,0.25); }
+  button.danger-btn { color: #fecaca; border-color: rgba(239,68,68,0.55); background: rgba(127,29,29,0.45); }
+  button.danger-btn:hover { background: rgba(185,28,28,0.65); }
+  .toolbar-actions button { min-height: 34px; padding: 5px 9px; font-size: 0.73rem; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .check-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: #f1f5f9;
+    cursor: pointer;
+    min-height: 34px;
+    touch-action: manipulation;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .row-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #0f172a;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .row-item.selected { border-color: #60a5fa; background: rgba(59,130,246,0.18); }
   .room-name-inp {
-    background: transparent !important; border: 1px solid transparent !important;
-    padding: 2px 4px !important; font-size: 0.75rem !important; font-weight: 600;
-    color: #f8fafc !important; flex: 1; min-width: 0;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    min-height: 32px !important;
+    padding: 4px 6px !important;
+    font-size: 0.82rem !important;
+    font-weight: 700;
+    color: #f8fafc !important;
+    flex: 1;
+    min-width: 0;
   }
   .room-name-inp:focus { border-color: #60a5fa !important; background: #0f172a !important; }
   .editor-box {
-    margin-top: 8px; padding-top: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
     border-top: 1px dashed #475569;
-    display: flex; flex-direction: column; gap: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .item-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .item-card.selected { border-color: #60a5fa; background: rgba(30,58,138,0.22); }
+  .item-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   .alert {
-    display: none; margin-top: 6px; padding: 5px 7px; border-radius: 6px;
-    background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.45);
-    color: #fca5a5; font-size: 0.7rem; font-weight: 600;
+    display: none;
+    margin-top: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(239,68,68,0.2);
+    border: 1px solid rgba(239,68,68,0.5);
+    color: #fca5a5;
+    font-size: 0.75rem;
+    font-weight: 600;
   }
   .hidden { display: none !important; }
+
+  /* Canvas Area */
   .canvas-wrap {
-    flex: 1; position: relative; overflow: hidden; touch-action: none;
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
     background-color: #f8fafc;
     background-image:
-      linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px);
+      linear-gradient(to right, rgba(148,163,184,0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,0.22) 1px, transparent 1px);
     background-size: 24px 24px;
+    z-index: 1;
   }
   canvas { display: block; width: 100%; height: 100%; cursor: grab; }
   canvas:active { cursor: grabbing; }
   .zoom-bar {
-    position: absolute; right: 12px; bottom: 12px;
-    display: flex; align-items: center; gap: 4px;
-    background: rgba(15,23,42,0.92); color: #f8fafc;
-    border: 1px solid #334155; border-radius: 8px; padding: 4px;
-    box-shadow: 0 4px 12px rgba(15,23,42,0.22);
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(15,23,42,0.94);
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 4px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.28);
+    z-index: 5;
   }
-  .zoom-bar button { padding: 4px 8px; font-size: 0.78rem; min-width: 28px; background: #1e293b; border-color: #475569; }
-  .zoom-pct { font-size: 0.73rem; font-weight: 700; min-width: 44px; text-align: center; }
+  .zoom-bar button {
+    min-height: 36px;
+    min-width: 36px;
+    padding: 4px 8px;
+    font-size: 0.85rem;
+    background: #1e293b;
+    border-color: #475569;
+  }
+  .zoom-pct { font-size: 0.76rem; font-weight: 700; min-width: 46px; text-align: center; }
 
   /* Modal & Toast */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(2,6,23,0.65);
-    display: flex; align-items: center; justify-content: center;
-    padding: 16px; z-index: 50;
+    position: fixed;
+    inset: 0;
+    background: rgba(2,6,23,0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
   }
   .modal {
-    background: #1e293b; color: #f8fafc; border: 1px solid #475569;
-    border-radius: 12px; padding: 18px; width: 100%; max-width: 340px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    padding: 18px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
   }
-  .modal h3 { font-size: 0.96rem; margin-bottom: 6px; }
-  .modal p { font-size: 0.8rem; color: #cbd5e1; margin-bottom: 14px; line-height: 1.4; }
+  .modal h3 { font-size: 1rem; margin-bottom: 8px; }
+  .modal p { font-size: 0.84rem; color: #cbd5e1; margin-bottom: 16px; line-height: 1.45; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
   .toast {
-    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
-    background: #0f172a; color: #f8fafc; border: 1px solid #334155;
-    padding: 8px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.3); z-index: 60;
-    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    z-index: 120;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
   }
   .toast.show { opacity: 1; }
 
-  @media (max-width: 820px) {
-    .main { flex-direction: column-reverse; }
-    aside { width: 100%; height: 47%; border-right: none; border-top: 1px solid var(--side-border); }
+  /* CRITICAL MOBILE FIXES (max-width: 768px) */
+  @media (max-width: 768px) {
+    header {
+      padding: 6px 10px;
+      gap: 6px;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+    .stats-wrap { flex-wrap: nowrap; }
+    .main {
+      flex-direction: column;
+    }
+    .canvas-wrap {
+      flex: none;
+      width: 100%;
+      height: 42vh;
+      min-height: 260px;
+      border-bottom: 2px solid var(--side-border);
+    }
+    aside {
+      width: 100%;
+      height: auto;
+      flex: 1;
+      min-height: 0;
+      border-right: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px;
+      padding-bottom: 110px;
+    }
+    .grid4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
 </style>
 </head>
@@ -207,7 +398,7 @@
       <div class="stat"><span>Φύρα</span><strong id="stRWaste">0%</strong></div>
     </div>
     <div class="stat-group">
-      <div class="stat-group-title">Σύνολο Σπιτιού</div>
+      <div class="stat-group-title">Σύνολο</div>
       <div class="stat"><span>Εμβαδόν</span><strong id="stTArea">0.00 m²</strong></div>
       <div class="stat"><span>Πλακάκια</span><strong id="stTTiles">0</strong></div>
     </div>
@@ -215,12 +406,23 @@
 </header>
 
 <div class="main">
+  <!-- Canvas first on mobile (column order), right on desktop via CSS order -->
+  <div class="canvas-wrap" id="wrap">
+    <canvas id="cv"></canvas>
+    <div class="zoom-bar">
+      <button type="button" id="zOut" title="Σμίκρυνση">−</button>
+      <span class="zoom-pct" id="zPct">100%</span>
+      <button type="button" id="zIn" title="Μεγέθυνση">+</button>
+      <button type="button" id="zFit" title="Επαναφορά">100%</button>
+    </div>
+  </div>
+
   <aside>
     <!-- 0. Δωμάτια -->
     <section class="card">
       <div class="card-head">
         <div class="card-title">0. Δωμάτια</div>
-        <button type="button" id="btnAddRoom" class="primary" style="padding:3px 7px;font-size:0.7rem">+ Δωμάτιο</button>
+        <button type="button" id="btnAddRoom" class="primary">+ Νέο</button>
       </div>
       <label class="check-row" style="margin-bottom:4px">
         <input type="checkbox" id="chkGlobalGrid" checked>
@@ -249,11 +451,11 @@
           <label>C (Πάνω)<input type="number" id="inC" min="50"></label>
           <label>D (Αριστ.)<input type="number" id="inD" min="50"></label>
         </div>
-        <label style="margin-top:6px">d (Διαγώνιος Κάτω-Αρ. → Πάνω-Δεξ.)<input type="number" id="inDiag" min="50"></label>
+        <label style="margin-top:8px">d (Διαγώνιος Κάτω-Αρ. → Πάνω-Δεξ.)<input type="number" id="inDiag" min="50"></label>
         <div id="geomAlert" class="alert">Μη έγκυρη διαγώνιος d για αυτές τις πλευρές.</div>
       </div>
-      <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #475569">
-        <div style="font-size:0.68rem;color:#94a3b8;font-weight:700;margin-bottom:4px">Ανοιχτές πλευρές (χωρίς τοίχο):</div>
+      <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #475569">
+        <div style="font-size:0.72rem;color:#cbd5e1;font-weight:700;margin-bottom:6px">Ανοιχτές πλευρές (χωρίς τοίχο):</div>
         <div class="grid4">
           <label class="check-row"><input type="checkbox" id="open0"><span>A</span></label>
           <label class="check-row"><input type="checkbox" id="open1"><span>B</span></label>
@@ -263,12 +465,12 @@
       </div>
     </section>
 
-    <!-- 2. Πλακάκι -->
+    <!-- 2. Πλακάκι & Μοτίβο -->
     <section class="card">
       <div class="card-head">
-        <div class="card-title">2. Πλακάκι</div>
+        <div class="card-title">2. Πλακάκι &amp; Μοτίβο</div>
       </div>
-      <div class="grid4" style="margin-bottom:6px">
+      <div class="grid4" style="margin-bottom:8px">
         <button type="button" class="preset" data-w="30" data-h="60">30×60</button>
         <button type="button" class="preset" data-w="60" data-h="60">60×60</button>
         <button type="button" class="preset" data-w="80" data-h="80">80×80</button>
@@ -289,66 +491,29 @@
         <label>Offset X (cm)<input type="number" id="offX" value="0" step="1"></label>
         <label>Offset Y (cm)<input type="number" id="offY" value="0" step="1"></label>
       </div>
-      <div class="grid2" style="margin-top:8px">
+      <div class="grid2" style="margin-top:10px">
         <button type="button" id="btnRotate">↻ Περιστροφή 90°</button>
-        <button type="button" id="btnOpt" class="primary">★ Βελτιστοποίηση</button>
+        <button type="button" id="btnOpt" class="primary">★ Βελτιστοποίηση (6×6)</button>
       </div>
     </section>
 
     <!-- 3. Εμπόδια & Ανοίγματα -->
-    <section class="card">
+    <section class="card" id="secItems">
       <div class="card-head">
         <div class="card-title">3. Εμπόδια &amp; Ανοίγματα</div>
       </div>
       <div class="grid2">
-        <button type="button" id="btnAddObs">+ Εμπόδιο</button>
+        <button type="button" id="btnAddObs">+ Εμπόδιο / Κολόνα</button>
         <button type="button" id="btnAddWall">+ Εσωτ. Τοίχος</button>
         <button type="button" id="btnAddDoor">+ Πόρτα</button>
         <button type="button" id="btnAddPass">+ Ανοιχτό Πέρασμα</button>
       </div>
       <div id="itemList" class="list"></div>
-
-      <div id="obsEditor" class="editor-box hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong style="font-size:0.72rem" id="obsEdTitle">Εμπόδιο (cm)</strong>
-          <button type="button" id="btnFlipObs" style="padding:2px 6px;font-size:0.68rem">↻ Οριζ./Κάθ.</button>
-        </div>
-        <div class="grid2">
-          <label>Θέση X (cm)<input type="number" id="edObsX" step="1"></label>
-          <label>Θέση Y (cm)<input type="number" id="edObsY" step="1"></label>
-          <label>Πλάτος (W)<input type="number" id="edObsW" min="5" max="1000"></label>
-          <label>Ύψος/Πάχος (H)<input type="number" id="edObsH" min="5" max="1000"></label>
-        </div>
-      </div>
-
-      <div id="doorEditor" class="editor-box hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-          <strong style="font-size:0.72rem">Άνοιγμα (cm)</strong>
-          <select id="edDoorKind" style="width:auto;padding:2px 6px;font-size:0.7rem">
-            <option value="door">Πόρτα</option>
-            <option value="pass">Ανοιχτό Πέρασμα</option>
-          </select>
-        </div>
-        <div class="grid2">
-          <label>Πλάτος (W)<input type="number" id="edDoorW" min="25" max="500"></label>
-          <label>Θέση στον τοίχο<input type="number" id="edDoorPos" min="0" max="2000"></label>
-        </div>
-      </div>
     </section>
   </aside>
-
-  <div class="canvas-wrap" id="wrap">
-    <canvas id="cv"></canvas>
-    <div class="zoom-bar">
-      <button type="button" id="zOut" title="Σμίκρυνση">−</button>
-      <span class="zoom-pct" id="zPct">100%</span>
-      <button type="button" id="zIn" title="Μεγέθυνση">+</button>
-      <button type="button" id="zFit" title="Επαναφορά">100%</button>
-    </div>
-  </div>
 </div>
 
-<!-- In-page confirm modal (replaces native confirm()) -->
+<!-- In-page confirm modal -->
 <div id="confirmModal" class="modal-backdrop hidden">
   <div class="modal">
     <h3>Νέο Έργο</h3>
@@ -364,11 +529,27 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'tile_planner_project_v1';
+  const STORAGE_KEY = 'tile_planner_project_v2';
   const $ = id => document.getElementById(id);
   const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('wrap');
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+
+  // Desktop order: put sidebar on left visually via JS/CSS
+  const syncLayoutOrder = () => {
+    const isDesktop = window.innerWidth > 768;
+    const aside = document.querySelector('aside');
+    const cwrap = $('wrap');
+    if (isDesktop) {
+      aside.style.order = '1';
+      cwrap.style.order = '2';
+    } else {
+      cwrap.style.order = '1';
+      aside.style.order = '2';
+    }
+  };
+  window.addEventListener('resize', syncLayoutOrder);
+  syncLayoutOrder();
 
   const makeRoom = (id, name, x, y, w = 400, h = 300) => ({
     id, name, x, y,
@@ -407,7 +588,7 @@
 
   function serializableData() {
     return {
-      version: 1,
+      version: 2,
       savedAt: new Date().toISOString(),
       rooms: state.rooms,
       activeRoomId: state.activeRoomId,
@@ -473,15 +654,14 @@
 
   function loadFromStorage() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tile_planner_project_v1');
       if (raw) {
         applyLoadedData(JSON.parse(raw));
-        $('saveStatus').textContent = '✓ Φορτώθηκε αποθηκευμένο';
+        $('saveStatus').textContent = '✓ Φορτώθηκε';
       }
     } catch (_) {}
   }
 
-  // Computes local polygon with A=bottom(p0->p1), B=right(p1->p2), C=top(p2->p3), D=left(p3->p0)
   function roomGeom(r) {
     let poly, valid = true;
     if (r.mode === 'rect') {
@@ -632,7 +812,7 @@
   function fitView() {
     const rect = wrap.getBoundingClientRect();
     const wb = worldBounds();
-    const pad = 60;
+    const pad = 42;
     state.baseScale = Math.min((rect.width - pad * 2) / wb.w, (rect.height - pad * 2) / wb.h);
     if (state.baseScale <= 0 || !isFinite(state.baseScale)) state.baseScale = 1;
     state.zoom = 1; state.panX = 0; state.panY = 0;
@@ -704,7 +884,7 @@
         const c2 = toC(r.x + p2.x, r.y + p2.y, t);
         ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y);
         if (r.open[i]) {
-          ctx.strokeStyle = 'rgba(59,130,246,0.45)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = 'rgba(59,130,246,0.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
         } else {
           ctx.strokeStyle = isAct ? '#0f172a' : '#475569';
           ctx.lineWidth = isAct ? 3.2 : 2; ctx.setLineDash([]);
@@ -713,7 +893,7 @@
         if (isAct) {
           const mx = (c1.x + c2.x) * 0.5, my = (c1.y + c2.y) * 0.5;
           const dx = c2.x - c1.x, dy = c2.y - c1.y, l = Math.hypot(dx, dy) || 1;
-          ctx.fillStyle = '#334155'; ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui, sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(`${labels[i]} ${Math.round(dist(p1, p2))}`, mx + (dy / l) * 14, my - (dx / l) * 14);
         }
@@ -744,9 +924,9 @@
       const center = toC(r.x + g.w * 0.5, r.y + g.h * 0.5, t);
       ctx.font = 'bold 11px system-ui, sans-serif';
       const labelTxt = `✥ ${r.name}`;
-      const bw = ctx.measureText(labelTxt).width + 16, bh = 22;
+      const bw = ctx.measureText(labelTxt).width + 16, bh = 24;
       const bx = center.x - bw * 0.5, by = center.y - bh * 0.5;
-      ctx.fillStyle = isAct ? '#1e293b' : 'rgba(51,65,85,0.85)';
+      ctx.fillStyle = isAct ? '#1e293b' : 'rgba(51,65,85,0.88)';
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 6); ctx.fill();
       ctx.strokeStyle = isAct ? '#60a5fa' : '#94a3b8'; ctx.lineWidth = 1.2; ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -777,6 +957,7 @@
     $('offX').value = state.offX;
     $('offY').value = state.offY;
 
+    // Rooms list
     const rl = $('roomList'); rl.innerHTML = '';
     for (const r of state.rooms) {
       const div = document.createElement('div');
@@ -810,16 +991,42 @@
     $('inA').value = r.a; $('inB').value = r.b; $('inC').value = r.c; $('inD').value = r.d; $('inDiag').value = r.diag;
     for (let i = 0; i < 4; i++) $('open' + i).checked = r.open[i];
 
+    // Section 3: Inline editable cards for every item (super clean on mobile!)
     const il = $('itemList'); il.innerHTML = '';
-    const names = { obs: 'Εμπόδιο', wall: 'Εσωτ. Τοίχος', door: 'Πόρτα', pass: 'Πέρασμα' };
+    const names = { obs: 'Εμπόδιο / Κολόνα', wall: 'Εσωτ. Τοίχος', door: 'Πόρτα', pass: 'Ανοιχτό Πέρασμα' };
     for (const it of r.items) {
-      const div = document.createElement('div');
-      div.className = 'row-item' + (it.id === state.selItemId ? ' selected' : '');
-      const meta = (it.kind === 'obs' || it.kind === 'wall')
-        ? `${Math.round(it.w)}×${Math.round(it.h)} cm`
-        : `${Math.round(it.w)} cm • ${['A','B','C','D'][it.wall]}`;
-      const sp = document.createElement('span');
-      sp.innerHTML = `<strong>${names[it.kind]}</strong> <small style="color:#94a3b8">${meta}</small>`;
+      const card = document.createElement('div');
+      card.className = 'item-card' + (it.id === state.selItemId ? ' selected' : '');
+      card.onclick = () => { if (state.selItemId !== it.id) { state.selItemId = it.id; schedule(); } };
+
+      const head = document.createElement('div');
+      head.className = 'item-card-head';
+      const title = document.createElement('strong');
+      title.style.fontSize = '0.78rem';
+      title.textContent = names[it.kind];
+      head.appendChild(title);
+
+      const actions = document.createElement('div');
+      actions.style.display = 'flex';
+      actions.style.gap = '6px';
+      actions.style.alignItems = 'center';
+
+      if (it.kind === 'obs' || it.kind === 'wall') {
+        const flip = document.createElement('button');
+        flip.type = 'button';
+        flip.style.minHeight = '34px';
+        flip.style.padding = '4px 8px';
+        flip.style.fontSize = '0.72rem';
+        flip.textContent = '↻ Οριζ./Κάθ.';
+        flip.onclick = e => {
+          e.stopPropagation();
+          [it.w, it.h] = [it.h, it.w];
+          state.selItemId = it.id;
+          syncUI(); queueSave(); schedule();
+        };
+        actions.appendChild(flip);
+      }
+
       const del = document.createElement('button');
       del.type = 'button'; del.className = 'danger'; del.textContent = '×';
       del.onclick = e => {
@@ -828,24 +1035,60 @@
         if (state.selItemId === it.id) state.selItemId = null;
         syncUI(); queueSave(); schedule();
       };
-      div.appendChild(sp); div.appendChild(del);
-      div.onclick = () => { state.selItemId = it.id; syncUI(); schedule(); };
-      il.appendChild(div);
-    }
+      actions.appendChild(del);
+      head.appendChild(actions);
+      card.appendChild(head);
 
-    const sel = r.items.find(x => x.id === state.selItemId);
-    $('obsEditor').classList.add('hidden'); $('doorEditor').classList.add('hidden');
-    if (sel) {
-      if (sel.kind === 'obs' || sel.kind === 'wall') {
-        $('obsEditor').classList.remove('hidden');
-        $('obsEdTitle').textContent = sel.kind === 'wall' ? 'Εσωτ. Τοίχος (cm)' : 'Εμπόδιο (cm)';
-        $('edObsX').value = Math.round(sel.x); $('edObsY').value = Math.round(sel.y);
-        $('edObsW').value = Math.round(sel.w); $('edObsH').value = Math.round(sel.h);
+      const grid = document.createElement('div');
+      grid.className = 'grid2';
+
+      const mkInput = (labelTxt, val, onChg, min = null) => {
+        const lbl = document.createElement('label');
+        lbl.textContent = labelTxt;
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.value = Math.round(val);
+        if (min !== null) inp.min = min;
+        inp.onclick = e => e.stopPropagation();
+        inp.oninput = e => {
+          const v = parseFloat(e.target.value);
+          if (!isNaN(v)) { onChg(v); queueSave(); schedule(); }
+        };
+        lbl.appendChild(inp);
+        return lbl;
+      };
+
+      if (it.kind === 'obs' || it.kind === 'wall') {
+        grid.appendChild(mkInput('X (cm)', it.x, v => it.x = v));
+        grid.appendChild(mkInput('Y (cm)', it.y, v => it.y = v));
+        grid.appendChild(mkInput('Πλάτος W', it.w, v => { if (v > 0) it.w = v; }, 5));
+        grid.appendChild(mkInput('Ύψος H', it.h, v => { if (v > 0) it.h = v; }, 5));
       } else {
-        $('doorEditor').classList.remove('hidden');
-        $('edDoorKind').value = sel.kind;
-        $('edDoorW').value = Math.round(sel.w); $('edDoorPos').value = Math.round(sel.pos);
+        const kindLbl = document.createElement('label');
+        kindLbl.textContent = 'Τύπος';
+        const sel = document.createElement('select');
+        sel.innerHTML = '<option value="door">Πόρτα</option><option value="pass">Πέρασμα</option>';
+        sel.value = it.kind;
+        sel.onclick = e => e.stopPropagation();
+        sel.onchange = e => { it.kind = e.target.value; syncUI(); queueSave(); schedule(); };
+        kindLbl.appendChild(sel);
+        grid.appendChild(kindLbl);
+
+        const wallLbl = document.createElement('label');
+        wallLbl.textContent = 'Τοίχος';
+        const wsel = document.createElement('select');
+        wsel.innerHTML = '<option value="0">A (Κάτω)</option><option value="1">B (Δεξιά)</option><option value="2">C (Πάνω)</option><option value="3">D (Αριστ.)</option>';
+        wsel.value = String(it.wall);
+        wsel.onclick = e => e.stopPropagation();
+        wsel.onchange = e => { it.wall = +e.target.value; queueSave(); schedule(); };
+        wallLbl.appendChild(wsel);
+        grid.appendChild(wallLbl);
+
+        grid.appendChild(mkInput('Πλάτος W', it.w, v => { if (v > 0) it.w = v; }, 25));
+        grid.appendChild(mkInput('Θέση (cm)', it.pos, v => it.pos = Math.max(0, v), 0));
       }
+      card.appendChild(grid);
+      il.appendChild(card);
     }
   }
 
@@ -862,16 +1105,16 @@
     return best;
   }
 
-  // Canvas pointer events
+  // Canvas Pointer Events (Mouse + Touch)
   cv.addEventListener('pointerdown', e => {
     const rect = cv.getBoundingClientRect();
     const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
     const t = getTransform(), w = toW(cx, cy, t);
-    cv.setPointerCapture(e.pointerId);
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
 
     for (let i = badgeHits.length - 1; i >= 0; i--) {
       const b = badgeHits[i];
-      if (cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h) {
+      if (cx >= b.x - 6 && cx <= b.x + b.w + 6 && cy >= b.y - 6 && cy <= b.y + b.h + 6) {
         const r = state.rooms.find(x => x.id === b.roomId);
         state.activeRoomId = r.id; state.selItemId = null;
         drag = { type: 'room', room: r, dx: w.x - r.x, dy: w.y - r.y };
@@ -883,7 +1126,7 @@
       const it = ar.items[i];
       const lx = w.x - ar.x, ly = w.y - ar.y;
       if (it.kind === 'obs' || it.kind === 'wall') {
-        if (lx >= it.x && lx <= it.x + it.w && ly >= it.y && ly <= it.y + it.h) {
+        if (lx >= it.x - 8 && lx <= it.x + it.w + 8 && ly >= it.y - 8 && ly <= it.y + it.h + 8) {
           state.selItemId = it.id;
           drag = { type: 'item', room: ar, item: it, dx: lx - it.x, dy: ly - it.y };
           syncUI(); schedule(); return;
@@ -893,7 +1136,7 @@
         const wl = dist(p1, p2) || 1, ew = Math.min(it.w, wl), pos = clamp(it.pos, 0, wl - ew);
         const mx = p1.x + (p2.x - p1.x) * ((pos + ew * 0.5) / wl);
         const my = p1.y + (p2.y - p1.y) * ((pos + ew * 0.5) / wl);
-        if (Math.hypot(lx - mx, ly - my) < Math.max(20, ew * 0.55)) {
+        if (Math.hypot(lx - mx, ly - my) < Math.max(26, ew * 0.6)) {
           state.selItemId = it.id;
           drag = { type: 'item', room: ar, item: it };
           syncUI(); schedule(); return;
@@ -931,20 +1174,22 @@
       const lx = w.x - drag.room.x, ly = w.y - drag.room.y, it = drag.item;
       if (it.kind === 'obs' || it.kind === 'wall') {
         it.x = Math.round(lx - drag.dx); it.y = Math.round(ly - drag.dy);
-        if ($('edObsX') && !document.activeElement.matches('#edObsX,#edObsY')) {
-          $('edObsX').value = it.x; $('edObsY').value = it.y;
-        }
       } else {
         const s = snapWall(drag.room, lx, ly, it.w);
         it.wall = s.wall; it.pos = s.pos;
-        syncUI();
       }
       queueSave();
     }
     schedule();
   });
 
-  const endDrag = e => { if (drag) { try { cv.releasePointerCapture(e.pointerId); } catch (_) {} drag = null; } };
+  const endDrag = e => {
+    if (!drag) return;
+    const wasItem = drag.type === 'item';
+    try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
+    drag = null;
+    if (wasItem) syncUI();
+  };
   cv.addEventListener('pointerup', endDrag);
   cv.addEventListener('pointercancel', endDrag);
 
@@ -1060,32 +1305,26 @@
     const r = activeRoom(), g = roomGeom(r), id = state.nextItemId++;
     r.items.push({ id, kind: 'obs', w: 45, h: 45, x: Math.round(g.w * 0.5 - 22), y: Math.round(g.h * 0.5 - 22) });
     state.selItemId = id; syncUI(); queueSave(); schedule();
+    $('secItems').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
   $('btnAddWall').onclick = () => {
     const r = activeRoom(), g = roomGeom(r), id = state.nextItemId++;
     r.items.push({ id, kind: 'wall', w: 140, h: 15, x: Math.round(g.w * 0.5 - 70), y: Math.round(g.h * 0.5 - 7) });
     state.selItemId = id; syncUI(); queueSave(); schedule();
+    $('secItems').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
   $('btnAddDoor').onclick = () => {
     const r = activeRoom(), id = state.nextItemId++;
     r.items.push({ id, kind: 'door', wall: 0, w: 90, pos: 30 });
     state.selItemId = id; syncUI(); queueSave(); schedule();
+    $('secItems').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
   $('btnAddPass').onclick = () => {
     const r = activeRoom(), id = state.nextItemId++;
     r.items.push({ id, kind: 'pass', wall: 0, w: 120, pos: 30 });
     state.selItemId = id; syncUI(); queueSave(); schedule();
+    $('secItems').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
-
-  const getSel = () => activeRoom().items.find(x => x.id === state.selItemId);
-  $('edObsX').oninput = e => { const s = getSel(), v = +e.target.value; if (s && !isNaN(v)) { s.x = v; queueSave(); schedule(); } };
-  $('edObsY').oninput = e => { const s = getSel(), v = +e.target.value; if (s && !isNaN(v)) { s.y = v; queueSave(); schedule(); } };
-  $('edObsW').oninput = e => { const s = getSel(), v = +e.target.value; if (s && v > 0) { s.w = v; queueSave(); schedule(); } };
-  $('edObsH').oninput = e => { const s = getSel(), v = +e.target.value; if (s && v > 0) { s.h = v; queueSave(); schedule(); } };
-  $('btnFlipObs').onclick = () => { const s = getSel(); if (s) { [s.w, s.h] = [s.h, s.w]; syncUI(); queueSave(); schedule(); } };
-  $('edDoorKind').onchange = e => { const s = getSel(); if (s) { s.kind = e.target.value; syncUI(); queueSave(); schedule(); } };
-  $('edDoorW').oninput = e => { const s = getSel(), v = +e.target.value; if (s && v > 0) { s.w = v; queueSave(); schedule(); } };
-  $('edDoorPos').oninput = e => { const s = getSel(), v = +e.target.value; if (s && !isNaN(v)) { s.pos = Math.max(0, v); queueSave(); schedule(); } };
 
   $('zIn').onclick = () => { state.zoom = clamp(state.zoom * 1.2, 0.3, 5); schedule(); };
   $('zOut').onclick = () => { state.zoom = clamp(state.zoom / 1.2, 0.3, 5); schedule(); };
