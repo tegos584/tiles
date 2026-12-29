@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Σχεδιαστής Πλακιδίων</title>
+<style>
+  :root {
+    --side-bg: #0f172a;
+    --side-card: #1e293b;
+    --side-border: #334155;
+    --side-text: #f1f5f9;
+    --side-muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --danger: #ef4444;
+    --paper: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--paper);
+    color: #0f172a;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: #0b1120;
+    color: var(--side-text);
+    border-bottom: 1px solid var(--side-border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  .brand { font-size: 0.98rem; font-weight: 800; color: #60a5fa; letter-spacing: 0.01em; white-space: nowrap; }
+  .stats-wrap { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .stat-group {
+    display: flex; gap: 12px; align-items: center;
+    background: rgba(30,41,59,0.75); border: 1px solid var(--side-border);
+    padding: 4px 10px; border-radius: 8px;
+  }
+  .stat-group-title { font-size: 0.65rem; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat { display: flex; flex-direction: column; line-height: 1.15; }
+  .stat span { font-size: 0.62rem; color: var(--side-muted); text-transform: uppercase; }
+  .stat strong { font-size: 0.85rem; color: #fff; }
+  .main { display: flex; flex: 1; min-height: 0; }
+  aside {
+    width: 315px;
+    max-width: 100%;
+    background: var(--side-bg);
+    color: var(--side-text);
+    border-right: 1px solid var(--side-border);
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card {
+    background: var(--side-card);
+    border: 1px solid var(--side-border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .card-title { font-size: 0.74rem; font-weight: 800; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.03em; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  label { display: flex; flex-direction: column; gap: 2px; font-size: 0.7rem; color: var(--side-muted); font-weight: 600; }
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    padding: 5px 6px;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    background: #0f172a;
+    color: #f8fafc;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  button {
+    cursor: pointer;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #334155; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-hover); }
+  button.active { background: rgba(59,130,246,0.22); border-color: #60a5fa; color: #93c5fd; }
+  button.danger { color: #fca5a5; border-color: rgba(239,68,68,0.4); padding: 2px 6px; font-size: 0.72rem; }
+  button.danger:hover { background: rgba(239,68,68,0.2); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; }
+  .check-row { flex-direction: row; align-items: center; gap: 5px; font-size: 0.72rem; color: #e2e8f0; cursor: pointer; }
+  .list { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto; margin-top: 6px; }
+  .row-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 5px 6px; border: 1px solid #334155; border-radius: 6px;
+    background: #0f172a; font-size: 0.74rem; cursor: pointer;
+  }
+  .row-item.selected { border-color: #60a5fa; background: rgba(59,130,246,0.16); }
+  .room-name-inp {
+    background: transparent !important; border: 1px solid transparent !important;
+    padding: 2px 4px !important; font-size: 0.75rem !important; font-weight: 600;
+    color: #f8fafc !important; flex: 1; min-width: 0;
+  }
+  .room-name-inp:focus { border-color: #60a5fa !important; background: #0f172a !important; }
+  .editor-box {
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px dashed #475569;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .alert {
+    display: none; margin-top: 6px; padding: 5px 7px; border-radius: 6px;
+    background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.45);
+    color: #fca5a5; font-size: 0.7rem; font-weight: 600;
+  }
+  .hidden { display: none !important; }
+  .canvas-wrap {
+    flex: 1; position: relative; overflow: hidden; touch-action: none;
+    background-color: #f8fafc;
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .zoom-bar {
+    position: absolute; right: 12px; bottom: 12px;
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(15,23,42,0.92); color: #f8fafc;
+    border: 1px solid #334155; border-radius: 8px; padding: 4px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.22);
+  }
+  .zoom-bar button { padding: 4px 8px; font-size: 0.78rem; min-width: 28px; background: #1e293b; border-color: #475569; }
+  .zoom-pct { font-size: 0.74rem; font-weight: 700; min-width: 44px; text-align: center; }
+  @media (max-width: 780px) {
+    .main { flex-direction: column-reverse; }
+    aside { width: 100%; height: 46%; border-right: none; border-top: 1px solid var(--side-border); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">⊞ Σχεδιαστής Πλακιδίων</div>
+  <div class="stats-wrap">
+    <div class="stat-group">
+      <div class="stat-group-title" id="stRoomLabel">Δωμάτιο</div>
+      <div class="stat"><span>Καθαρό</span><strong id="stRArea">0.00 m²</strong></div>
+      <div class="stat"><span>Ολόκληρα</span><strong id="stRFull">0</strong></div>
+      <div class="stat"><span>Κομμένα</span><strong id="stRCut">0</strong></div>
+      <div class="stat"><span>Φύρα</span><strong id="stRWaste">0%</strong></div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-group-title">Σύνολο Σπιτιού</div>
+      <div class="stat"><span>Εμβαδόν</span><strong id="stTArea">0.00 m²</strong></div>
+      <div class="stat"><span>Πλακάκια</span><strong id="stTTiles">0</strong></div>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <aside>
+    <!-- 0. Δωμάτια -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">0. Δωμάτια</div>
+        <button type="button" id="btnAddRoom" class="primary" style="padding:3px 7px;font-size:0.7rem">+ Δωμάτιο</button>
+      </div>
+      <label class="check-row" style="margin-bottom:4px">
+        <input type="checkbox" id="chkGlobalGrid" checked>
+        <span>Συνεχές πλέγμα σε όλα τα δωμάτια</span>
+      </label>
+      <div id="roomList" class="list"></div>
+    </section>
+
+    <!-- 1. Δάπεδο -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">1. Δάπεδο (cm)</div>
+      </div>
+      <div class="seg">
+        <button type="button" id="modeRect" class="active">Ορθογώνιο</button>
+        <button type="button" id="modeQuad">Στραβό (4 πλευρές)</button>
+      </div>
+      <div id="rectInputs" class="grid2">
+        <label>Πλάτος (W)<input type="number" id="inW" min="50" max="3000"></label>
+        <label>Ύψος (H)<input type="number" id="inH" min="50" max="3000"></label>
+      </div>
+      <div id="quadInputs" class="hidden">
+        <div class="grid2">
+          <label>A (Κάτω)<input type="number" id="inA" min="50"></label>
+          <label>B (Δεξιά)<input type="number" id="inB" min="50"></label>
+          <label>C (Πάνω)<input type="number" id="inC" min="50"></label>
+          <label>D (Αριστ.)<input type="number" id="inD" min="50"></label>
+        </div>
+        <label style="margin-top:6px">d (Διαγώνιος Κάτω-Αρ. → Πάνω-Δεξ.)<input type="number" id="inDiag" min="50"></label>
+        <div id="geomAlert" class="alert">Μη έγκυρη διαγώνιος d για αυτές τις πλευρές.</div>
+      </div>
+      <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #475569">
+        <div style="font-size:0.68rem;color:#94a3b8;font-weight:700;margin-bottom:4px">Ανοιχτές πλευρές (χωρίς τοίχο):</div>
+        <div class="grid4">
+          <label class="check-row"><input type="checkbox" id="open0"><span>A</span></label>
+          <label class="check-row"><input type="checkbox" id="open1"><span>B</span></label>
+          <label class="check-row"><input type="checkbox" id="open2"><span>C</span></label>
+          <label class="check-row"><input type="checkbox" id="open3"><span>D</span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Πλακάκι -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">2. Πλακάκι</div>
+      </div>
+      <div class="grid4" style="margin-bottom:6px">
+        <button type="button" class="preset" data-w="30" data-h="60">30×60</button>
+        <button type="button" class="preset" data-w="60" data-h="60">60×60</button>
+        <button type="button" class="preset" data-w="80" data-h="80">80×80</button>
+        <button type="button" class="preset" data-w="60" data-h="120">60×120</button>
+      </div>
+      <div class="grid2">
+        <label>Πλάτος (cm)<input type="number" id="tileW" value="60" min="5" max="300"></label>
+        <label>Ύψος (cm)<input type="number" id="tileH" value="60" min="5" max="300"></label>
+        <label>Αρμός (mm)<input type="number" id="grout" value="2" min="0" max="20" step="0.5"></label>
+        <label>Μοτίβο
+          <select id="pattern">
+            <option value="straight">Ίσια</option>
+            <option value="running50">Τουβλάκι 50%</option>
+            <option value="running33">Τουβλάκι 1/3</option>
+            <option value="diagonal">Διαγώνια 45°</option>
+          </select>
+        </label>
+        <label>Offset X (cm)<input type="number" id="offX" value="0" step="1"></label>
+        <label>Offset Y (cm)<input type="number" id="offY" value="0" step="1"></label>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <button type="button" id="btnRotate">↻ Περιστροφή 90°</button>
+        <button type="button" id="btnOpt" class="primary">★ Βελτιστοποίηση</button>
+      </div>
+    </section>
+
+    <!-- 3. Εμπόδια & Ανοίγματα -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">3. Εμπόδια &amp; Ανοίγματα</div>
+      </div>
+      <div class="grid2">
+        <button type="button" id="btnAddObs">+ Εμπόδιο</button>
+        <button type="button" id="btnAddWall">+ Εσωτ. Τοίχος</button>
+        <button type="button" id="btnAddDoor">+ Πόρτα</button>
+        <button type="button" id="btnAddPass">+ Ανοιχτό Πέρασμα</button>
+      </div>
+      <div id="itemList" class="list"></div>
+
+      <div id="obsEditor" class="editor-box hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="font-size:0.72rem" id="obsEdTitle">Εμπόδιο (cm)</strong>
+          <button type="button" id="btnFlipObs" style="padding:2px 6px;font-size:0.68rem">↻ Οριζ./Κάθ.</button>
+        </div>
+        <div class="grid2">
+          <label>Πλάτος (W)<input type="number" id="edObsW" min="5" max="1000"></label>
+          <label>Ύψος (H)<input type="number" id="edObsH" min="5" max="1000"></label>
+        </div>
+      </div>
+
+      <div id="doorEditor" class="editor-box hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <strong style="font-size:0.72rem" id="doorEdTitle">Άνοιγμα (cm)</strong>
+          <select id="edDoorKind" style="width:auto;padding:2px 6px;font-size:0.7rem">
+            <option value="door">Πόρτα</option>
+            <option value="pass">Ανοιχτό Πέρασμα</option>
+          </select>
+        </div>
+        <div class="grid2">
+          <label>Πλάτος (W)<input type="number" id="edDoorW" min="25" max="500"></label>
+          <label>Θέση (cm)<input type="number" id="edDoorPos" min="0" max="2000"></label>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="canvas-wrap" id="wrap">
+    <canvas id="cv"></canvas>
+    <div class="zoom-bar">
+      <button type="button" id="zOut" title="Σμίκρυνση">−</button>
+      <span class="zoom-pct" id="zPct">100%</span>
+      <button type="button" id="zIn" title="Μεγέθυνση">+</button>
+      <button type="button" id="zFit" title="Επαναφορά">100%</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('wrap');
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+
+  const makeRoom = (id, name, x, y, w = 400, h = 300) => ({
+    id, name, x, y,
+    mode: 'rect', w, h,
+    a: w, b: h, c: w, d: h, diag: Math.round(Math.hypot(w, h)),
+    open: [false, false, false, false],
+    items: [] // {id, kind: 'obs'|'wall'|'door'|'pass', x,y,w,h, wall,pos}
+  });
+
+  const state = {
+    rooms: [makeRoom(1, 'Σαλόνι', 0, 0, 420, 320)],
+    activeRoomId: 1,
+    selItemId: null,
+    nextRoomId: 2,
+    nextItemId: 1,
+    globalGrid: true,
+    tw: 60, th: 60, grout: 2,
+    pattern: 'straight',
+    offX: 0, offY: 0,
+    zoom: 1, panX: 0, panY: 0, baseScale: 1
+  };
+
+  let drag = null, raf = 0;
+  const badgeHits = []; // {roomId, x, y, w, h}
+  const activeRoom = () => state.rooms.find(r => r.id === state.activeRoomId) || state.rooms[0];
+
+  // Computes local polygon with A=bottom(p0->p1), B=right(p1->p2), C=top(p2->p3), D=left(p3->p0)
+  function roomGeom(r) {
+    let poly, valid = true;
+    if (r.mode === 'rect') {
+      const w = Math.max(50, r.w), h = Math.max(50, r.h);
+      poly = [{ x: 0, y: h }, { x: w, y: h }, { x: w, y: 0 }, { x: 0, y: 0 }];
+    } else {
+      const a = Math.max(50, r.a), b = Math.max(50, r.b);
+      const c = Math.max(50, r.c), d = Math.max(50, r.d);
+      const diag = Math.max(50, r.diag);
+      const ok1 = a + b > diag && a + diag > b && b + diag > a;
+      const ok2 = c + d > diag && c + diag > d && d + diag > c;
+      if (!ok1 || !ok2) {
+        valid = false;
+        poly = [{ x: 0, y: d }, { x: a, y: d }, { x: a, y: 0 }, { x: 0, y: 0 }];
+      } else {
+        const p0 = { x: 0, y: 0 }, p1 = { x: a, y: 0 };
+        const x2 = (a * a + diag * diag - b * b) / (2 * a);
+        const y2 = Math.sqrt(Math.max(0, diag * diag - x2 * x2));
+        const p2 = { x: x2, y: y2 };
+        const angDiag = Math.atan2(y2, x2);
+        const cosD = clamp((d * d + diag * diag - c * c) / (2 * d * diag), -1, 1);
+        const ang3 = angDiag + Math.acos(cosD);
+        const p3 = { x: d * Math.cos(ang3), y: d * Math.sin(ang3) };
+        const maxY = Math.max(p0.y, p1.y, p2.y, p3.y);
+        poly = [p0, p1, p2, p3].map(p => ({ x: p.x, y: maxY - p.y }));
+      }
+    }
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, area = 0;
+    for (let i = 0; i < 4; i++) {
+      const p = poly[i], q = poly[(i + 1) % 4];
+      if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y;
+      area += p.x * q.y - q.x * p.y;
+    }
+    poly = poly.map(p => ({ x: p.x - minX, y: p.y - minY }));
+    const bw = maxX - minX, bh = maxY - minY;
+    return { poly, valid, area: Math.abs(area) * 0.5, w: bw, h: bh };
+  }
+
+  function pointInPoly(x, y, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+
+  function tileStatus(pts, poly, items) {
+    let inside = 0;
+    for (const p of pts) if (pointInPoly(p.x, p.y, poly)) inside++;
+    const c = { x: (pts[0].x + pts[2].x) * 0.5, y: (pts[0].y + pts[2].y) * 0.5 };
+    if (inside === 4) {
+      for (const it of items) {
+        if (it.kind !== 'obs' && it.kind !== 'wall') continue;
+        for (const p of pts) {
+          if (p.x > it.x + 0.1 && p.x < it.x + it.w - 0.1 && p.y > it.y + 0.1 && p.y < it.y + it.h - 0.1) return 'cut';
+        }
+        if (c.x > it.x && c.x < it.x + it.w && c.y > it.y && c.y < it.y + it.h) return 'cut';
+      }
+      return 'full';
+    }
+    if (inside > 0) return 'cut';
+    return pointInPoly(c.x, c.y, poly) ? 'cut' : 'out';
+  }
+
+  function calcRoomTiles(r, g, offX, offY, drawCtx, t) {
+    const groutCm = state.grout / 10;
+    const tw = Math.max(5, state.tw), th = Math.max(5, state.th);
+    const sx = tw + groutCm, sy = th + groutCm;
+    const isDiag = state.pattern === 'diagonal';
+    const shiftX = state.globalGrid ? offX - r.x : offX;
+    const shiftY = state.globalGrid ? offY - r.y : offY;
+    const pad = Math.hypot(g.w, g.h);
+    const cx = g.w * 0.5, cy = g.h * 0.5;
+    const minC = Math.floor((isDiag ? -pad : -shiftX) / sx) - 2;
+    const maxC = Math.ceil((isDiag ? pad : g.w - shiftX) / sx) + 2;
+    const minR = Math.floor((isDiag ? -pad : -shiftY) / sy) - 2;
+    const maxR = Math.ceil((isDiag ? pad : g.h - shiftY) / sy) + 2;
+
+    let full = 0, cut = 0, minSliver = Infinity;
+    const cos = Math.SQRT1_2, sin = Math.SQRT1_2;
+
+    for (let row = minR; row <= maxR; row++) {
+      let rowShift = 0;
+      if (state.pattern === 'running50') rowShift = (Math.abs(row) % 2) * sx * 0.5;
+      else if (state.pattern === 'running33') rowShift = (Math.abs(row) % 3) * (sx / 3);
+      for (let col = minC; col <= maxC; col++) {
+        const lx = col * sx + rowShift + shiftX;
+        const ly = row * sy + shiftY;
+        const raw = [{ x: lx, y: ly }, { x: lx + tw, y: ly }, { x: lx + tw, y: ly + th }, { x: lx, y: ly + th }];
+        const pts = isDiag
+          ? raw.map(p => ({ x: cx + p.x * cos - p.y * sin, y: cy + p.x * sin + p.y * cos }))
+          : raw;
+        const st = tileStatus(pts, g.poly, r.items);
+        if (st === 'out') continue;
+        let isSliver = false;
+        if (st === 'cut' && !isDiag) {
+          const vw = Math.min(lx + tw, g.w) - Math.max(lx, 0);
+          const vh = Math.min(ly + th, g.h) - Math.max(ly, 0);
+          if (vw > 0.2 && vw < minSliver) minSliver = vw;
+          if (vh > 0.2 && vh < minSliver) minSliver = vh;
+          if ((vw > 0.2 && vw < 8) || (vh > 0.2 && vh < 8)) isSliver = true;
+        }
+        if (st === 'full') full++; else cut++;
+        if (drawCtx) {
+          drawCtx.beginPath();
+          pts.forEach((p, i) => {
+            const px = t.ox + (r.x + p.x) * t.scale;
+            const py = t.oy + (r.y + p.y) * t.scale;
+            if (i === 0) drawCtx.moveTo(px, py); else drawCtx.lineTo(px, py);
+          });
+          drawCtx.closePath();
+          drawCtx.fillStyle = isSliver ? '#fecaca' : st === 'cut' ? '#fef3c7' : ((row + col) % 2 === 0 ? '#ffffff' : '#f1f5f9');
+          drawCtx.fill();
+          drawCtx.strokeStyle = isSliver ? '#ef4444' : '#94a3b8';
+          drawCtx.lineWidth = Math.max(0.5, Math.min(1.5, groutCm * t.scale));
+          drawCtx.stroke();
+        }
+      }
+    }
+    let obsArea = 0;
+    for (const it of r.items) if (it.kind === 'obs' || it.kind === 'wall') obsArea += it.w * it.h;
+    return { full, cut, total: full + cut, netM2: Math.max(0, (g.area - obsArea) / 10000), minSliver: minSliver === Infinity ? Math.min(tw, th) : minSliver };
+  }
+
+  function worldBounds() {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const r of state.rooms) {
+      const g = roomGeom(r);
+      if (r.x < minX) minX = r.x; if (r.y < minY) minY = r.y;
+      if (r.x + g.w > maxX) maxX = r.x + g.w; if (r.y + g.h > maxY) maxY = r.y + g.h;
+    }
+    return { minX, minY, w: Math.max(50, maxX - minX), h: Math.max(50, maxY - minY) };
+  }
+
+  function getTransform() {
+    const rect = wrap.getBoundingClientRect();
+    const wb = worldBounds();
+    const scale = state.baseScale * state.zoom;
+    const ox = (rect.width - wb.w * scale) * 0.5 - wb.minX * scale + state.panX;
+    const oy = (rect.height - wb.h * scale) * 0.5 - wb.minY * scale + state.panY;
+    return { scale, ox, oy };
+  }
+
+  const toC = (wx, wy, t) => ({ x: t.ox + wx * t.scale, y: t.oy + wy * t.scale });
+  const toW = (cx, cy, t) => ({ x: (cx - t.ox) / t.scale, y: (cy - t.oy) / t.scale });
+
+  function fitView() {
+    const rect = wrap.getBoundingClientRect();
+    const wb = worldBounds();
+    const pad = 60;
+    state.baseScale = Math.min((rect.width - pad * 2) / wb.w, (rect.height - pad * 2) / wb.h);
+    if (state.baseScale <= 0 || !isFinite(state.baseScale)) state.baseScale = 1;
+    state.zoom = 1; state.panX = 0; state.panY = 0;
+  }
+
+  function resize() {
+    const rect = wrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.floor(rect.width * dpr));
+    cv.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (state.baseScale === 1 && state.panX === 0 && state.panY === 0) fitView();
+    render();
+  }
+
+  function render() {
+    const rect = wrap.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const t = getTransform();
+    badgeHits.length = 0;
+
+    let houseArea = 0, houseTiles = 0, actStats = { full: 0, cut: 0, total: 0, netM2: 0 };
+    const tileM2 = (state.tw * state.th) / 10000;
+    const labels = ['A', 'B', 'C', 'D'];
+
+    for (const r of state.rooms) {
+      const g = roomGeom(r);
+      const isAct = r.id === state.activeRoomId;
+      if (isAct) $('geomAlert').style.display = g.valid ? 'none' : 'block';
+
+      ctx.save();
+      ctx.beginPath();
+      g.poly.forEach((p, i) => {
+        const c = toC(r.x + p.x, r.y + p.y, t);
+        if (i === 0) ctx.moveTo(c.x, c.y); else ctx.lineTo(c.x, c.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.clip();
+
+      const res = calcRoomTiles(r, g, state.offX, state.offY, ctx, t);
+      houseArea += res.netM2;
+      houseTiles += res.total;
+      if (isAct) actStats = res;
+
+      for (const it of r.items) {
+        if (it.kind !== 'obs' && it.kind !== 'wall') continue;
+        const p = toC(r.x + it.x, r.y + it.y, t);
+        const iw = it.w * t.scale, ih = it.h * t.scale;
+        ctx.fillStyle = it.kind === 'wall' ? '#1e293b' : '#475569';
+        ctx.fillRect(p.x, p.y, iw, ih);
+        if (it.kind === 'obs') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let d = -ih; d < iw; d += 10) { ctx.moveTo(p.x + d, p.y); ctx.lineTo(p.x + d + ih, p.y + ih); }
+          ctx.stroke();
+        }
+        const isSel = isAct && it.id === state.selItemId;
+        ctx.strokeStyle = isSel ? '#2563eb' : '#0f172a';
+        ctx.lineWidth = isSel ? 3 : 1.5;
+        ctx.strokeRect(p.x, p.y, iw, ih);
+      }
+      ctx.restore();
+
+      // Room walls
+      for (let i = 0; i < 4; i++) {
+        const p1 = g.poly[i], p2 = g.poly[(i + 1) % 4];
+        const c1 = toC(r.x + p1.x, r.y + p1.y, t);
+        const c2 = toC(r.x + p2.x, r.y + p2.y, t);
+        ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y);
+        if (r.open[i]) {
+          ctx.strokeStyle = 'rgba(59,130,246,0.45)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+        } else {
+          ctx.strokeStyle = isAct ? '#0f172a' : '#475569';
+          ctx.lineWidth = isAct ? 3.2 : 2; ctx.setLineDash([]);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+        if (isAct) {
+          const mx = (c1.x + c2.x) * 0.5, my = (c1.y + c2.y) * 0.5;
+          const dx = c2.x - c1.x, dy = c2.y - c1.y, l = Math.hypot(dx, dy) || 1;
+          ctx.fillStyle = '#334155'; ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`${labels[i]} ${Math.round(dist(p1, p2))}`, mx + (dy / l) * 14, my - (dx / l) * 14);
+        }
+      }
+
+      // Doors & open passages
+      for (const it of r.items) {
+        if (it.kind !== 'door' && it.kind !== 'pass') continue;
+        const p1 = g.poly[it.wall % 4], p2 = g.poly[(it.wall + 1) % 4];
+        const wl = dist(p1, p2); if (wl < 1) continue;
+        const ew = Math.min(it.w, wl), pos = clamp(it.pos, 0, wl - ew);
+        const d1 = toC(r.x + p1.x + (p2.x - p1.x) * (pos / wl), r.y + p1.y + (p2.y - p1.y) * (pos / wl), t);
+        const d2 = toC(r.x + p1.x + (p2.x - p1.x) * ((pos + ew) / wl), r.y + p1.y + (p2.y - p1.y) * ((pos + ew) / wl), t);
+        const isSel = isAct && it.id === state.selItemId;
+        if (it.kind === 'pass') {
+          ctx.strokeStyle = '#dbeafe'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(d1.x, d1.y); ctx.lineTo(d2.x, d2.y); ctx.stroke();
+          ctx.strokeStyle = isSel ? '#2563eb' : '#0284c7'; ctx.lineWidth = isSel ? 2.5 : 1.5;
+          ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(d1.x, d1.y); ctx.lineTo(d2.x, d2.y); ctx.stroke(); ctx.setLineDash([]);
+        } else {
+          const ang = Math.atan2(d2.y - d1.y, d2.x - d1.x), rad = Math.hypot(d2.x - d1.x, d2.y - d1.y);
+          ctx.strokeStyle = isSel ? '#2563eb' : '#92400e'; ctx.lineWidth = isSel ? 7 : 5.5;
+          ctx.beginPath(); ctx.moveTo(d1.x, d1.y); ctx.lineTo(d2.x, d2.y); ctx.stroke();
+          ctx.strokeStyle = isSel ? '#1d4ed8' : '#b45309'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.arc(d1.x, d1.y, rad, ang, ang + Math.PI * 0.5); ctx.stroke(); ctx.setLineDash([]);
+        }
+      }
+
+      // Draggable Room Label Badge
+      const center = toC(r.x + g.w * 0.5, r.y + g.h * 0.5, t);
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      const labelTxt = `✥ ${r.name}`;
+      const bw = ctx.measureText(labelTxt).width + 16, bh = 22;
+      const bx = center.x - bw * 0.5, by = center.y - bh * 0.5;
+      ctx.fillStyle = isAct ? '#1e293b' : 'rgba(51,65,85,0.85)';
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 6); ctx.fill();
+      ctx.strokeStyle = isAct ? '#60a5fa' : '#94a3b8'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(labelTxt, center.x, center.y + 0.5);
+      badgeHits.push({ roomId: r.id, x: bx, y: by, w: bw, h: bh });
+    }
+
+    const ar = activeRoom();
+    const waste = actStats.netM2 > 0 ? Math.max(0, Math.round(((actStats.total * tileM2 - actStats.netM2) / actStats.netM2) * 100)) : 0;
+    $('stRoomLabel').textContent = ar.name;
+    $('stRArea').textContent = `${actStats.netM2.toFixed(2)} m²`;
+    $('stRFull').textContent = `${actStats.full}`;
+    $('stRCut').textContent = `${actStats.cut}`;
+    $('stRWaste').textContent = `${waste}%`;
+    $('stTArea').textContent = `${houseArea.toFixed(2)} m²`;
+    $('stTTiles').textContent = `${houseTiles}`;
+    $('zPct').textContent = `${Math.round(state.zoom * 100)}%`;
+  }
+
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+
+  function syncUI() {
+    // Rooms list
+    const rl = $('roomList'); rl.innerHTML = '';
+    for (const r of state.rooms) {
+      const div = document.createElement('div');
+      div.className = 'row-item' + (r.id === state.activeRoomId ? ' selected' : '');
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.className = 'room-name-inp'; inp.value = r.name;
+      inp.onclick = e => { if (state.activeRoomId !== r.id) { state.activeRoomId = r.id; state.selItemId = null; syncUI(); schedule(); } e.stopPropagation(); };
+      inp.oninput = e => { r.name = e.target.value; schedule(); };
+      div.appendChild(inp);
+      if (state.rooms.length > 1) {
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'danger'; del.textContent = '×';
+        del.onclick = e => {
+          e.stopPropagation();
+          state.rooms = state.rooms.filter(x => x.id !== r.id);
+          if (state.activeRoomId === r.id) { state.activeRoomId = state.rooms[0].id; state.selItemId = null; }
+          syncUI(); schedule();
+        };
+        div.appendChild(del);
+      }
+      div.onclick = () => { state.activeRoomId = r.id; state.selItemId = null; syncUI(); schedule(); };
+      rl.appendChild(div);
+    }
+
+    const r = activeRoom();
+    $('modeRect').classList.toggle('active', r.mode === 'rect');
+    $('modeQuad').classList.toggle('active', r.mode === 'quad');
+    $('rectInputs').classList.toggle('hidden', r.mode !== 'rect');
+    $('quadInputs').classList.toggle('hidden', r.mode !== 'quad');
+    $('inW').value = r.w; $('inH').value = r.h;
+    $('inA').value = r.a; $('inB').value = r.b; $('inC').value = r.c; $('inD').value = r.d; $('inDiag').value = r.diag;
+    for (let i = 0; i < 4; i++) $('open' + i).checked = r.open[i];
+
+    // Items list
+    const il = $('itemList'); il.innerHTML = '';
+    const names = { obs: 'Εμπόδιο', wall: 'Εσωτ. Τοίχος', door: 'Πόρτα', pass: 'Πέρασμα' };
+    for (const it of r.items) {
+      const div = document.createElement('div');
+      div.className = 'row-item' + (it.id === state.selItemId ? ' selected' : '');
+      const meta = (it.kind === 'obs' || it.kind === 'wall')
+        ? `${Math.round(it.w)}×${Math.round(it.h)} cm`
+        : `${Math.round(it.w)} cm • ${['A','B','C','D'][it.wall]}`;
+      const sp = document.createElement('span');
+      sp.innerHTML = `<strong>${names[it.kind]}</strong> <small style="color:#94a3b8">${meta}</small>`;
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'danger'; del.textContent = '×';
+      del.onclick = e => {
+        e.stopPropagation();
+        r.items = r.items.filter(x => x.id !== it.id);
+        if (state.selItemId === it.id) state.selItemId = null;
+        syncUI(); schedule();
+      };
+      div.appendChild(sp); div.appendChild(del);
+      div.onclick = () => { state.selItemId = it.id; syncUI(); schedule(); };
+      il.appendChild(div);
+    }
+
+    const sel = r.items.find(x => x.id === state.selItemId);
+    $('obsEditor').classList.add('hidden'); $('doorEditor').classList.add('hidden');
+    if (sel) {
+      if (sel.kind === 'obs' || sel.kind === 'wall') {
+        $('obsEditor').classList.remove('hidden');
+        $('obsEdTitle').textContent = sel.kind === 'wall' ? 'Εσωτ. Τοίχος (cm)' : 'Εμπόδιο (cm)';
+        $('edObsW').value = Math.round(sel.w); $('edObsH').value = Math.round(sel.h);
+      } else {
+        $('doorEditor').classList.remove('hidden');
+        $('edDoorKind').value = sel.kind;
+        $('edDoorW').value = Math.round(sel.w); $('edDoorPos').value = Math.round(sel.pos);
+      }
+    }
+  }
+
+  function snapWall(r, lx, ly, w) {
+    const g = roomGeom(r);
+    let best = { wall: 0, pos: 0, d: Infinity };
+    for (let i = 0; i < 4; i++) {
+      const p1 = g.poly[i], p2 = g.poly[(i + 1) % 4];
+      const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+      const u = clamp(((lx - p1.x) * dx + (ly - p1.y) * dy) / (len * len), 0, 1);
+      const d = Math.hypot(lx - (p1.x + dx * u), ly - (p1.y + dy * u));
+      if (d < best.d) best = { wall: i, pos: clamp(u * len - w * 0.5, 0, Math.max(0, len - w)), d };
+    }
+    return best;
+  }
+
+  // Safe Pointer Events strictly on canvas
+  cv.addEventListener('pointerdown', e => {
+    const rect = cv.getBoundingClientRect();
+    const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+    const t = getTransform(), w = toW(cx, cy, t);
+    cv.setPointerCapture(e.pointerId);
+
+    // 1. Check room badge drag
+    for (let i = badgeHits.length - 1; i >= 0; i--) {
+      const b = badgeHits[i];
+      if (cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h) {
+        const r = state.rooms.find(x => x.id === b.roomId);
+        state.activeRoomId = r.id; state.selItemId = null;
+        drag = { type: 'room', room: r, dx: w.x - r.x, dy: w.y - r.y };
+        syncUI(); schedule(); return;
+      }
+    }
+    // 2. Check active room items
+    const ar = activeRoom(), g = roomGeom(ar);
+    for (let i = ar.items.length - 1; i >= 0; i--) {
+      const it = ar.items[i];
+      const lx = w.x - ar.x, ly = w.y - ar.y;
+      if (it.kind === 'obs' || it.kind === 'wall') {
+        if (lx >= it.x && lx <= it.x + it.w && ly >= it.y && ly <= it.y + it.h) {
+          state.selItemId = it.id;
+          drag = { type: 'item', room: ar, item: it, dx: lx - it.x, dy: ly - it.y };
+          syncUI(); schedule(); return;
+        }
+      } else {
+        const p1 = g.poly[it.wall % 4], p2 = g.poly[(it.wall + 1) % 4];
+        const wl = dist(p1, p2) || 1, ew = Math.min(it.w, wl), pos = clamp(it.pos, 0, wl - ew);
+        const mx = p1.x + (p2.x - p1.x) * ((pos + ew * 0.5) / wl);
+        const my = p1.y + (p2.y - p1.y) * ((pos + ew * 0.5) / wl);
+        if (Math.hypot(lx - mx, ly - my) < Math.max(20, ew * 0.55)) {
+          state.selItemId = it.id;
+          drag = { type: 'item', room: ar, item: it };
+          syncUI(); schedule(); return;
+        }
+      }
+    }
+    // 3. Pan
+    drag = { type: 'pan', sx: e.clientX, sy: e.clientY, px: state.panX, py: state.panY };
+  });
+
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (drag.type === 'pan') {
+      state.panX = drag.px + (e.clientX - drag.sx);
+      state.panY = drag.py + (e.clientY - drag.sy);
+    } else if (drag.type === 'room') {
+      const rect = cv.getBoundingClientRect();
+      const t = getTransform(), w = toW(e.clientX - rect.left, e.clientY - rect.top, t);
+      let nx = w.x - drag.dx, ny = w.y - drag.dy;
+      const g1 = roomGeom(drag.room), snap = 18;
+      for (const o of state.rooms) {
+        if (o.id === drag.room.id) continue;
+        const g2 = roomGeom(o);
+        if (Math.abs(nx - (o.x + g2.w)) < snap) nx = o.x + g2.w;
+        else if (Math.abs((nx + g1.w) - o.x) < snap) nx = o.x - g1.w;
+        else if (Math.abs(nx - o.x) < snap) nx = o.x;
+        if (Math.abs(ny - (o.y + g2.h)) < snap) ny = o.y + g2.h;
+        else if (Math.abs((ny + g1.h) - o.y) < snap) ny = o.y - g1.h;
+        else if (Math.abs(ny - o.y) < snap) ny = o.y;
+      }
+      drag.room.x = Math.round(nx); drag.room.y = Math.round(ny);
+    } else {
+      const rect = cv.getBoundingClientRect();
+      const t = getTransform(), w = toW(e.clientX - rect.left, e.clientY - rect.top, t);
+      const lx = w.x - drag.room.x, ly = w.y - drag.room.y, it = drag.item;
+      if (it.kind === 'obs' || it.kind === 'wall') { it.x = lx - drag.dx; it.y = ly - drag.dy; }
+      else { const s = snapWall(drag.room, lx, ly, it.w); it.wall = s.wall; it.pos = s.pos; syncUI(); }
+    }
+    schedule();
+  });
+
+  const endDrag = e => { if (drag) { try { cv.releasePointerCapture(e.pointerId); } catch (_) {} drag = null; } };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = cv.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const t0 = getTransform(), w0 = toW(mx, my, t0);
+    state.zoom = clamp(state.zoom * (e.deltaY < 0 ? 1.12 : 0.89), 0.3, 5);
+    const t1 = getTransform(), c1 = toC(w0.x, w0.y, t1);
+    state.panX += mx - c1.x; state.panY += my - c1.y;
+    schedule();
+  }, { passive: false });
+
+  // Bindings
+  $('btnAddRoom').onclick = () => {
+    const ar = activeRoom(), g = roomGeom(ar), id = state.nextRoomId++;
+    const nr = makeRoom(id, `Δωμάτιο ${id}`, ar.x + g.w, ar.y, 320, 260);
+    state.rooms.push(nr); state.activeRoomId = id; state.selItemId = null;
+    syncUI(); fitView(); schedule();
+  };
+  $('chkGlobalGrid').onchange = e => { state.globalGrid = e.target.checked; schedule(); };
+
+  $('modeRect').onclick = () => { activeRoom().mode = 'rect'; syncUI(); schedule(); };
+  $('modeQuad').onclick = () => { activeRoom().mode = 'quad'; syncUI(); schedule(); };
+  [['inW','w'],['inH','h'],['inA','a'],['inB','b'],['inC','c'],['inD','d'],['inDiag','diag']].forEach(([id, k]) => {
+    $(id).oninput = e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { activeRoom()[k] = v; schedule(); } };
+  });
+  for (let i = 0; i < 4; i++) $('open' + i).onchange = e => { activeRoom().open[i] = e.target.checked; schedule(); };
+
+  document.querySelectorAll('.preset').forEach(btn => {
+    btn.onclick = () => {
+      state.tw = +btn.dataset.w; state.th = +btn.dataset.h;
+      $('tileW').value = state.tw; $('tileH').value = state.th;
+      schedule();
+    };
+  });
+  [['tileW','tw'],['tileH','th'],['grout','grout'],['offX','offX'],['offY','offY']].forEach(([id, k]) => {
+    $(id).oninput = e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { state[k] = v; schedule(); } };
+  });
+  $('pattern').onchange = e => { state.pattern = e.target.value; schedule(); };
+  $('btnRotate').onclick = () => {
+    [state.tw, state.th] = [state.th, state.tw];
+    $('tileW').value = state.tw; $('tileH').value = state.th;
+    schedule();
+  };
+  $('btnOpt').onclick = () => {
+    const r = activeRoom(), g = roomGeom(r);
+    let best = -Infinity, bx = 0, by = 0;
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
+      const ox = Math.round((state.tw / 6) * i), oy = Math.round((state.th / 6) * j);
+      const res = calcRoomTiles(r, g, ox, oy, null, null);
+      const score = res.minSliver * 10 - res.total * 0.5;
+      if (score > best) { best = score; bx = ox; by = oy; }
+    }
+    state.offX = bx; state.offY = by; $('offX').value = bx; $('offY').value = by; schedule();
+  };
+
+  $('btnAddObs').onclick = () => {
+    const r = activeRoom(), g = roomGeom(r), id = state.nextItemId++;
+    r.items.push({ id, kind: 'obs', w: 45, h: 45, x: g.w * 0.5 - 22, y: g.h * 0.5 - 22 });
+    state.selItemId = id; syncUI(); schedule();
+  };
+  $('btnAddWall').onclick = () => {
+    const r = activeRoom(), g = roomGeom(r), id = state.nextItemId++;
+    r.items.push({ id, kind: 'wall', w: 140, h: 15, x: g.w * 0.5 - 70, y: g.h * 0.5 - 7 });
+    state.selItemId = id; syncUI(); schedule();
+  };
+  $('btnAddDoor').onclick = () => {
+    const r = activeRoom(), id = state.nextItemId++;
+    r.items.push({ id, kind: 'door', wall: 0, w: 90, pos: 30 });
+    state.selItemId = id; syncUI(); schedule();
+  };
+  $('btnAddPass').onclick = () => {
+    const r = activeRoom(), id = state.nextItemId++;
+    r.items.push({ id, kind: 'pass', wall: 0, w: 120, pos: 30 });
+    state.selItemId = id; syncUI(); schedule();
+  };
+
+  const getSel = () => activeRoom().items.find(x => x.id === state.selItemId);
+  $('edObsW').oninput = e => { const s = getSel(), v = +e.target.value; if (s && v > 0) { s.w = v; schedule(); } };
+  $('edObsH').oninput = e => { const s = getSel(), v = +e.target.value; if (s && v > 0) { s.h = v; schedule(); } };
+  $('btnFlipObs').onclick = () => { const s = getSel(); if (s) { [s.w, s.h] = [s.h, s.w]; syncUI(); schedule(); } };
+  $('edDoorKind').onchange = e => { const s = getSel(); if (s) { s.kind = e.target.value; syncUI(); schedule(); } };
+  $('edDoorW').oninput = e => { const s = getSel(), v = +e.target.value; if (s && v > 0) { s.w = v; schedule(); } };
+  $('edDoorPos').oninput = e => { const s = getSel(), v = +e.target.value; if (s && !isNaN(v)) { s.pos = Math.max(0, v); schedule(); } };
+
+  $('zIn').onclick = () => { state.zoom = clamp(state.zoom * 1.2, 0.3, 5); schedule(); };
+  $('zOut').onclick = () => { state.zoom = clamp(state.zoom / 1.2, 0.3, 5); schedule(); };
+  $('zFit').onclick = () => { fitView(); schedule(); };
+
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(wrap);
+  else window.addEventListener('resize', resize);
+
+  syncUI();
+  resize();
+})();
+</script>
+</body>
+</html>
